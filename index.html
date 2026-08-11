@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>罫線稽古帖 — チャート・テクニカル分析の学習帖</title>
+<meta name="theme-color" content="#0E1622">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="罫線稽古帖">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<style>
+:root{
+  --sumi:#0B111B; --ai:#131E2C; --ai2:#1C2A3C; --line:#2A3A4F;
+  --kinari:#EDE6D6; --nibi:#8A94A6;
+  --shu:#D8422E;      /* 陽線・上昇（日本式） */
+  --hanada:#3C6FA8;   /* 陰線・下落 */
+  --kincha:#C8963E;   /* 構造・見出し */
+  --midori:#5E9E7E;
+  --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
+  --gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--sumi);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:28px 28px;
+  background-blend-mode:normal;
+  color:var(--kinari); font-family:var(--gothic);
+  font-size:15px; line-height:1.7;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 0%,rgba(11,17,27,.72),rgba(11,17,27,.97));pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 16px}
+
+/* ---- header ---- */
+header{padding:22px 0 14px;text-align:center}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--kincha);text-transform:uppercase}
+h1{font-family:var(--mincho);font-weight:600;font-size:27px;letter-spacing:.22em;margin:6px 0 4px;text-indent:.22em}
+.tag{font-size:11.5px;color:var(--nibi);letter-spacing:.06em}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--kincha),transparent);opacity:.5;margin:14px 0 0}
+
+/* ---- panels ---- */
+.panel{background:rgba(19,30,44,.92);border:1px solid var(--line);border-radius:3px;padding:14px;margin:14px 0}
+.panel h2{font-family:var(--mincho);font-size:17px;letter-spacing:.14em;margin:0 0 4px;font-weight:600}
+.sub{font-size:12px;color:var(--nibi);margin:0 0 10px}
+.kicker{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--kincha);display:block;margin-bottom:6px}
+
+/* ---- buttons ---- */
+button{font-family:var(--gothic);font-size:14px;color:var(--kinari);background:var(--ai2);border:1px solid var(--line);border-radius:3px;padding:11px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--kincha)}
+button:focus-visible{outline:2px solid var(--kincha);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.btn-main{background:transparent;border-color:var(--kincha);color:var(--kincha);letter-spacing:.1em}
+.btn-main:hover{background:rgba(200,150,62,.12)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>button{flex:1;min-width:88px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{font-size:12px;padding:6px 11px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--nibi)}
+.chip.on{border-color:var(--kincha);color:var(--kincha)}
+
+/* ---- chart ---- */
+.chartwrap{position:relative;border:1px solid var(--line);background:#0d1725;border-radius:2px;overflow:hidden}
+canvas{display:block;width:100%}
+.chartnote{font-family:var(--mono);font-size:10.5px;color:var(--nibi);padding:6px 8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* ---- quiz ---- */
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.choices button{text-align:left;line-height:1.4;padding:12px}
+.choices button.correct{border-color:var(--midori);background:rgba(94,158,126,.16)}
+.choices button.wrong{border-color:var(--shu);background:rgba(216,66,46,.14)}
+.verdict{margin-top:12px;padding:12px;border-left:2px solid var(--kincha);background:rgba(200,150,62,.07);font-size:13.5px}
+.verdict b{font-family:var(--mincho);letter-spacing:.08em}
+.score{font-family:var(--mono);font-size:11px;color:var(--nibi);letter-spacing:.1em}
+
+/* ---- drill ---- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:10px 0}
+.stats div{background:var(--ai);padding:8px 6px;text-align:center}
+.stats span{display:block;font-family:var(--mono);font-size:9.5px;color:var(--nibi);letter-spacing:.1em}
+.stats strong{font-family:var(--mono);font-size:15px;font-weight:500}
+.up{color:var(--shu)} .down{color:var(--hanada)}
+.log{font-family:var(--mono);font-size:11px;color:var(--nibi);max-height:120px;overflow:auto;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+
+/* ---- dictionary ---- */
+.dsec{font-family:var(--mincho);font-size:13px;letter-spacing:.18em;color:var(--kincha);margin:20px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.entry{border:1px solid var(--line);border-radius:2px;margin-bottom:7px;background:rgba(19,30,44,.9)}
+.entry>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:baseline;gap:10px}
+.entry>summary::-webkit-details-marker{display:none}
+.entry .no{font-family:var(--mono);font-size:10px;color:var(--kincha);min-width:22px}
+.entry .nm{font-family:var(--mincho);font-size:15.5px;letter-spacing:.06em}
+.entry .kn{font-size:10.5px;color:var(--nibi);margin-left:auto;font-family:var(--mono)}
+.entry[open]>summary{border-bottom:1px solid var(--line)}
+.body{padding:12px 14px 14px}
+.field{margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+.field .lb{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:var(--kincha);display:block}
+.field p{margin:2px 0 0;font-size:13.5px;line-height:1.75}
+.warn .lb{color:var(--shu)}
+.mini{margin-bottom:10px}
+.search{width:100%;padding:11px 12px;background:var(--ai);border:1px solid var(--line);border-radius:3px;color:var(--kinari);font-family:var(--gothic);font-size:14px}
+.search:focus{outline:none;border-color:var(--kincha)}
+
+/* ---- real chart ---- */
+textarea{width:100%;height:120px;background:var(--ai);border:1px solid var(--line);border-radius:3px;color:var(--kinari);font-family:var(--mono);font-size:11.5px;padding:10px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--kincha)}
+.check{border-top:1px solid var(--line);padding:9px 0;display:flex;gap:10px;align-items:flex-start;font-size:13.5px}
+.check .sig{font-family:var(--mono);font-size:10px;letter-spacing:.08em;padding:2px 7px;border:1px solid;border-radius:2px;white-space:nowrap;margin-top:2px}
+.s-up{color:var(--shu);border-color:var(--shu)}
+.s-dn{color:var(--hanada);border-color:var(--hanada)}
+.s-nt{color:var(--nibi);border-color:var(--line)}
+.disc{font-size:11px;color:var(--nibi);line-height:1.6;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+
+/* ---- nav ---- */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:rgba(11,17,27,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:none;border-radius:0;padding:11px 2px 12px;color:var(--nibi);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button .ic{font-family:var(--mincho);font-size:17px;letter-spacing:0}
+nav button .lb2{font-family:var(--mono);font-size:9px;letter-spacing:.1em}
+nav button.on{color:var(--kincha);box-shadow:inset 0 2px 0 var(--kincha)}
+.view{display:none}
+.view.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:380px){.choices{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="eyebrow">Candlestick &amp; Technicals</div>
+  <h1>罫線稽古帖</h1>
+  <div class="tag">ローソク一本から実戦の判断まで</div>
+  <div class="rule"></div>
+</header>
+
+<!-- ============ 稽古（クイズ） ============ -->
+<section class="view on" id="v-quiz">
+  <div class="panel">
+    <span class="kicker">稽古 / PATTERN QUIZ</span>
+    <h2>この形は何か</h2>
+    <p class="sub">生成した罫線から形を読む。難度を選んで始める。</p>
+    <div class="chips" id="q-levels"></div>
+    <div class="chartwrap"><canvas id="q-canvas"></canvas>
+      <div class="chartnote"><span id="q-note">出題を待機中</span><span class="score" id="q-score">0 / 0</span></div>
+    </div>
+    <div class="choices" id="q-choices"></div>
+    <div id="q-verdict"></div>
+    <div class="row" style="margin-top:12px"><button class="btn-main" id="q-next">次の問題</button></div>
+  </div>
+</section>
+
+<!-- ============ 実戦（リプレイ演習） ============ -->
+<section class="view" id="v-drill">
+  <div class="panel">
+    <span class="kicker">実戦 / REPLAY DRILL</span>
+    <h2>一本ずつ罫線を引く</h2>
+    <p class="sub">先の見えないチャートを1日ずつ進め、買い・待ち・手仕舞いを判断する。100株単位・資金100万円。</p>
+    <div class="stats">
+      <div><span>現在値</span><strong id="d-price">—</strong></div>
+      <div><span>建玉</span><strong id="d-pos">なし</strong></div>
+      <div><span>評価損益</span><strong id="d-pl">—</strong></div>
+      <div><span>残日数</span><strong id="d-left">—</strong></div>
+    </div>
+    <div class="chartwrap"><canvas id="d-canvas"></canvas>
+      <div class="chartnote"><span id="d-note">開始前</span><span class="score" id="d-total">通算 —</span></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="d-buy">買う</button>
+      <button id="d-wait">様子見</button>
+      <button id="d-sell">手仕舞い</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn-main" id="d-new">新しい相場を始める</button>
+      <button id="d-ind">指標を切替</button>
+    </div>
+    <div class="log" id="d-log"></div>
+  </div>
+</section>
+
+<!-- ============ 罫線帳（辞典） ============ -->
+<section class="view" id="v-dict">
+  <div class="panel">
+    <span class="kicker">罫線帳 / REFERENCE</span>
+    <h2>用語と型</h2>
+    <p class="sub">基本の一本から酒田五法・指標・実践のリスク管理まで。</p>
+    <input class="search" id="d-search" placeholder="用語を検索（例：包み線、RSI、損切り）" autocomplete="off">
+  </div>
+  <div id="dict-list"></div>
+</section>
+
+<!-- ============ 実チャート ============ -->
+<section class="view" id="v-real">
+  <div class="panel">
+    <span class="kicker">実地 / YOUR CHART</span>
+    <h2>手元の銘柄で確かめる</h2>
+    <p class="sub">日足のCSVを貼る。1行目が見出しでも可。列は 日付, 始値, 高値, 安値, 終値, 出来高 の順（出来高は省略可）。株探・Yahoo!ファイナンス・SBIの時系列をそのままコピーできる。</p>
+    <textarea id="r-input" placeholder="2026-08-07,3460,3520,3441,3498,4210000&#10;2026-08-06,3402,3470,3390,3460,3880000&#10;…"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn-main" id="r-go">読み込んで診断</button>
+      <button id="r-demo">サンプルを入れる</button>
+    </div>
+    <div id="r-err" style="color:var(--shu);font-size:12.5px;margin-top:8px"></div>
+  </div>
+  <div class="panel" id="r-out" style="display:none">
+    <div class="chartwrap"><canvas id="r-canvas"></canvas>
+      <div class="chartnote"><span id="r-note"></span></div>
+    </div>
+    <h2 style="margin-top:14px">読み取り</h2>
+    <div id="r-check"></div>
+    <p class="disc">本アプリは学習用です。診断は定型ルールによる機械的な集計であり、投資助言ではありません。売買の判断はご自身の条件表と一次情報でご確認ください。</p>
+  </div>
+</section>
+
+<nav>
+  <button data-v="quiz" class="on"><span class="ic">形</span><span class="lb2">稽古</span></button>
+  <button data-v="drill"><span class="ic">戦</span><span class="lb2">実戦</span></button>
+  <button data-v="dict"><span class="ic">帖</span><span class="lb2">罫線帳</span></button>
+  <button data-v="real"><span class="ic">実</span><span class="lb2">実地</span></button>
+</nav>
+</div>
+<script>
+/* ============================================================
+   罫線帳データ  形=かたち / 意=読み方 / 戦=実戦での使い方 / 注=落とし穴
+   ============================================================ */
+const DICT = [
+{sec:"一 ローソク足の基本", items:[
+ {name:"陽線と陰線",kana:"YOSEN / INSEN",chart:"trendUp",
+  形:"始値より終値が高ければ陽線、低ければ陰線。本体（実体）が始値と終値、上下のヒゲが高値と安値を表す。",
+  意:"日本式では陽線を赤、陰線を青で描く。実体の長さが「その日の勝敗の差」、ヒゲの長さが「押し戻された量」を示す。",
+  戦:"実体とヒゲの比率だけで需給の質が読める。実体が長くヒゲが短い日は一方通行、ヒゲが長い日は攻防が激しい。",
+  注:"1本のローソクは1日の要約にすぎない。位置（高値圏か安値圏か）を無視して形だけ見ると意味が反転する。"},
+ {name:"大陽線",kana:"OYOSEN",chart:"bigBull",
+  形:"直近の値幅に比べて明らかに長い陽線。ヒゲが短いほど純度が高い。",
+  意:"買い方が終始優勢だった日。安値圏で出れば転換の合図、上昇途中なら加速、天井圏なら最後の投げ上げ（買い尽くし）。",
+  戦:"出来高を必ず併せて見る。平常の1.5〜2倍以上を伴った安値圏の大陽線は、以後の押し目買いの基準線になる。大陽線の安値は支持線として機能しやすい。",
+  注:"上げ続けた末の大陽線は「最後の一伸び」であることが多い。決算やニュース一発の大陽線は翌日窓埋めで戻されやすい。"},
+ {name:"大陰線",kana:"DAIINSEN",chart:"bigBear",
+  形:"直近の値幅より明らかに長い陰線。",
+  意:"売り方が終始優勢。高値圏なら天井打ちの警戒、下落途中なら投げ売りの加速、安値圏の出来高急増を伴うものはセリングクライマックスの候補。",
+  戦:"高値圏の大陰線が出たら、その日の高値が当面の抵抗になる。撤退ラインの見直しを最優先で行う場面。",
+  注:"安値圏の大陰線を反射的に「底」と決めつけない。底打ちの確認は翌日以降の陽線と出来高の減少まで待つ。"},
+ {name:"上影陰線（トンカチ）",kana:"UWAKAGE",chart:"upperShadow",
+  形:"実体が小さく、上ヒゲが実体の2倍以上に長い。",
+  意:"一度は大きく買い上げられたが、その日のうちに押し戻された。高値圏で出れば売り圧力の顕在化。",
+  戦:"高値圏での上ヒゲは利確の一次シグナル。ヒゲの先端が抵抗水準として記録される。",
+  注:"安値圏で同じ形が出た場合は意味が弱まる。上ヒゲ1本だけで売らず、翌日に陰線が続くかを確認する。"},
+ {name:"下影陽線（カラカサ）",kana:"SHITAKAGE",chart:"hammer",
+  形:"実体が小さく、下ヒゲが実体の2倍以上。安値圏で出るものをカラカサ、高値圏で出る同じ形は首吊り線と呼び意味が逆。",
+  意:"売り込まれたが強く買い戻された。安値圏なら下値の需要の証拠。",
+  戦:"カラカサの安値は損切りラインの置き所として使いやすい。「その安値を割ったら判断が誤り」と定義できる。",
+  注:"同じ形でも高値圏では首吊り線＝天井シグナル。形ではなく位置で判断が変わる代表例。"},
+ {name:"十字線（同時線）",kana:"DOJI",chart:"doji",
+  形:"始値と終値がほぼ同値で実体がない。",
+  意:"買いと売りが拮抗し、トレンドのエネルギーが切れかけている。",
+  戦:"長く伸びたトレンドの先端に出た十字線は転換の予告。単独では動かず、翌日の方向にトレンドが振れやすい。",
+  注:"保ち合い中の十字線はただの休止で意味がない。出現位置と直前のトレンドの長さがすべて。"},
+ {name:"コマ",kana:"SPINNING TOP",chart:"doji",
+  形:"実体が小さく上下にヒゲがある。",
+  意:"方向感の喪失、様子見。",
+  戦:"連続して出るとエネルギーの蓄積。その後のブレイク方向についていく準備の合図。",
+  注:"それ自体は売買シグナルにならない。コマが続く局面での逆張りは往復ビンタになりやすい。"},
+ {name:"丸坊主",kana:"MARUBOZU",chart:"bigBull",
+  形:"ヒゲがまったくない、あるいは極端に短いローソク。",
+  意:"寄り付きから引けまで一方向。最も純度の高い需給の偏り。",
+  戦:"陽線坊主の始値、陰線坊主の高値は明快な水準として翌日以降の基準に使える。",
+  注:"日本株の日中は値幅制限や引け成りの影響で坊主が作られることがある。出来高を伴わない坊主は信頼度が下がる。"}
+]},
+{sec:"二 組み合わせで読む", items:[
+ {name:"陽の包み線（抱き線）",kana:"BULLISH ENGULFING",chart:"bullEngulfing",
+  形:"前日の陰線の実体を、当日の陽線がすっぽり包み込む。",
+  意:"前日の売りを当日の買いが完全に飲み込んだ。安値圏で出れば強い転換サイン。",
+  戦:"包んだ陽線の安値を割らない限り強気、割れたら撤退、と条件を一意に定義できる。安値圏＋出来高増＋包み線の三点セットが最も信頼度が高い。",
+  注:"高値圏の包み線は意味が薄い。実体を包んでいるかが要件で、ヒゲまで含める必要はないが、実体を包めていないものは別物。"},
+ {name:"陰の包み線",kana:"BEARISH ENGULFING",chart:"bearEngulfing",
+  形:"前日の陽線の実体を、当日の陰線が包み込む。",
+  意:"高値圏で出れば買い方の敗北。上昇の勢いが切れた合図。",
+  戦:"包んだ陰線の高値を抵抗として、そこを超えるまで買い直さない、という運用に使える。",
+  注:"上昇途中の押し目でも出る。直前に何日上げたか（過熱の度合い）とセットで判断する。"},
+ {name:"はらみ線",kana:"HARAMI",chart:"harami",
+  形:"前日の大きな実体の内側に、当日の小さな実体が収まる。母親と胎児の関係。",
+  意:"勢いの減速。トレンドの一時停止。",
+  戦:"はらみ線の高値・安値がそのまま短期のレンジになる。どちらに抜けるかでポジションを取る「待ち」の型。",
+  注:"包み線より弱いサイン。はらみだけで反対売買すると早すぎることが多い。"},
+ {name:"明けの明星",kana:"MORNING STAR",chart:"morningStar",
+  形:"大陰線 → 窓を空けた小さな足（星） → 大陽線 の3本。",
+  意:"売り疲れ→迷い→買い転換の3幕。底打ちの代表的な型。",
+  戦:"3本目の陽線が1本目の陰線の実体の半分以上を戻していれば信頼度が高い。星の安値が損切り基準になる。",
+  注:"日本株は寄り付きギャップが小さく、教科書どおりの窓が空かないことが多い。窓なしの類似形は格下げして扱う。"},
+ {name:"宵の明星",kana:"EVENING STAR",chart:"eveningStar",
+  形:"大陽線 → 窓を空けた小さな足 → 大陰線 の3本。明けの明星の逆。",
+  意:"買い疲れからの天井形成。",
+  戦:"高値圏での出現は利確の実行トリガーとして扱いやすい。星の高値が以後の抵抗になる。",
+  注:"上昇トレンドの初期に出た場合はただの押し目。トレンドの成熟度で意味が変わる。"},
+ {name:"毛抜き天井 / 毛抜き底",kana:"TWEEZERS",chart:"tweezerTop",
+  形:"2本以上のローソクの高値（または安値）がほぼ同値で揃う。",
+  意:"同じ水準で2度跳ね返された＝そこに明確な板の壁がある。",
+  戦:"揃った水準そのものが取引の基準線。抜ければブレイク、跳ね返れば逆張りの根拠になる。水準が数値で確定するため条件表に落としやすい。",
+  注:"ザラ場の一瞬の高値で「ほぼ同値」を判定すると恣意的になる。終値ベースか、許容幅（例：0.5%以内）を先に決めておく。"},
+ {name:"赤三兵",kana:"THREE WHITE SOLDIERS",chart:"threeSoldiers",
+  形:"陽線が3本連続で高値・終値を切り上げる。",
+  意:"安値圏・保ち合い離れで出れば上昇開始の合図。",
+  戦:"3本目の押し目（4本目の下ヒゲ）が最初のエントリー候補。1本目の安値を割ったら型崩れと判定する。",
+  注:"3本とも上ヒゲが長い「赤三兵先詰まり」は逆に上値の重さを示す。すでに大きく上げた後の赤三兵は追いかけない。"},
+ {name:"三羽烏",kana:"THREE BLACK CROWS",chart:"threeCrows",
+  形:"陰線が3本連続で安値・終値を切り下げる。",
+  意:"高値圏で出れば下降トレンド入りの宣言。",
+  戦:"戻り売りの起点。1本目の高値を回復するまでは買い向かわない、という規律に使える。",
+  注:"下げ切った後の三羽烏は売り尽くしの場合がある。RSIなど過熱指標と併用する。"},
+ {name:"窓（空）とマド埋め",kana:"GAP",chart:"gapUp",
+  形:"前日の高値と当日の安値の間に価格の空白ができる（逆も同じ）。",
+  意:"寄り付き前に需給が一方向に偏った証拠。窓は将来の支持・抵抗帯になる。",
+  戦:"上放れの窓が埋まらずに推移する間は強い。窓を終値で埋めたら勢いの終了とみなす、という判定が明快。",
+  注:"「窓は必ず埋まる」は俗説。決算やM&Aで開いた窓は業績水準そのものが変わっているため埋まらないことが普通にある。"}
+]},
+{sec:"三 酒田五法", items:[
+ {name:"三山（さんざん）",kana:"SANZAN",chart:"headShoulders",
+  形:"高値圏で3度天井を試して抜けられない形。中央が最も高いものが三尊天井。",
+  意:"上値の抵抗が3度確認された＝買い方の力が尽きた。",
+  戦:"3つの谷を結んだ線（ネックライン）を終値で割れたら下落確定と判定する。値幅の目安は天井からネックラインまでの距離。",
+  注:"完成前に売ると、そのまま上抜けて損をする。ネックライン割れという「確定条件」を待つのが型の使い方。"},
+ {name:"三川（さんせん）",kana:"SANSEN",chart:"invHeadShoulders",
+  形:"三山の逆。安値圏で3度底を確認する形。",
+  意:"下値の需要が3度確認された。底打ちの型。",
+  戦:"ネックライン超えが買いの確定条件。出来高の増加を伴うかで信頼度が決まる。",
+  注:"下降トレンドの途中の踊り場と見分けがつきにくい。長期の移動平均線の向きを併せて確認する。"},
+ {name:"三空（さんくう）",kana:"SANKU",chart:"gapUp",
+  形:"窓を3回連続で空けて同じ方向に走る。",
+  意:"行き過ぎ。買い（売り）が過熱の極み。",
+  戦:"三空踏み上げには売り向かえ、三空叩き込みには買い向かえ、が古典的な教え。逆張りの数少ない根拠になる。",
+  注:"現代の日本株、特に材料株では四空・五空も起きる。ナンピンの口実にしないこと。"},
+ {name:"三兵（さんぺい）",kana:"SANPEI",chart:"threeSoldiers",
+  形:"赤三兵・三羽烏の総称。同色の3本連続。",
+  意:"方向の確定。保ち合いを抜けた直後のものが最も価値が高い。",
+  戦:"保ち合い上放れ＋赤三兵は順張りの教科書的な入り口。",
+  注:"すでにトレンドが伸びきった位置での三兵は終盤のサイン。位置で意味が反転する。"},
+ {name:"三法（さんぽう）",kana:"SANPO",chart:"flag",
+  形:"大陽線のあと数本の小さな陰線で調整し、再び大陽線で上抜ける（上げ三法）。",
+  意:"休むも相場。トレンドの途中の健全な調整。",
+  戦:"調整の間は動かず、抜けた方向にだけ乗る。押し目買いの型として最も実用的。",
+  注:"調整が長引き最初の大陽線の安値を割ったら三法は不成立。期限（例：5本以内）を決めて待つ。"}
+]},
+{sec:"四 トレンドと水準", items:[
+ {name:"トレンドライン",kana:"TREND LINE",chart:"trendUp",
+  形:"上昇なら安値同士、下降なら高値同士を2点以上で結んだ直線。",
+  意:"買い手（売り手）が繰り返し出てくる水準の傾き。",
+  戦:"3点目で機能を確認できたラインは実用に耐える。ライン割れは「トレンドの傾きが変わった」というだけで、下落確定ではない点に注意して使う。",
+  注:"引き方に恣意性が入る。ヒゲで引くか終値で引くかを自分の中で固定し、都合よく引き直さない。"},
+ {name:"支持線と抵抗線",kana:"SUPPORT / RESISTANCE",chart:"range",
+  形:"水平に効く価格水準。過去に何度も反発・反落した価格帯。",
+  意:"そこに指値や損切りが溜まっている＝板の記憶。",
+  戦:"直近高値・安値、キリのいい数字、過去の大商い日の価格帯が候補。利確・撤退ラインは自分の願望ではなくこの水準に紐づけて置く。",
+  注:"線ではなく帯（ゾーン）で考える。1円単位で厳密に置くと、ヒゲで狩られてから思惑どおり動く展開になりやすい。"},
+ {name:"ロールリバーサル",kana:"ROLE REVERSAL",chart:"breakout",
+  形:"抜けた抵抗線が、その後は支持線として機能する現象（逆もある）。",
+  意:"高値掴みした人の投げと、買い逃した人の待機買いが同じ水準に集まるため。",
+  戦:"ブレイク後の最初の押しで、旧抵抗＝新支持まで戻ったところが最も期待値の高い買い場のひとつ。",
+  注:"戻りが深く、その水準を明確に割り込んだらブレイクの失敗（ダマシ）と判定して即撤退する。"},
+ {name:"ダウ理論の高値・安値",kana:"HIGHER HIGH / LOWER LOW",chart:"trendUp",
+  形:"高値切り上げ＋安値切り上げ＝上昇トレンド。高値切り下げ＋安値切り下げ＝下降トレンド。",
+  意:"トレンドの最も素朴で最も壊れにくい定義。指標を1本も使わずに現状を分類できる。",
+  戦:"毎朝、直近の高値・安値が切り上がっているかだけを確認する習慣が、指標を10本見るより効く。",
+  注:"どの時間軸の高値安値を見るかで結論が変わる。週足と日足で分類が食い違うのは普通のこと。"},
+ {name:"レンジ（保ち合い）",kana:"RANGE",chart:"range",
+  形:"上下の水準に挟まれた横ばい。",
+  意:"買いと売りの力が均衡。エネルギーの蓄積期間。",
+  戦:"レンジ内では上限で売り・下限で買い、抜けたら順張りに切り替える。レンジ幅がそのままブレイク後の値幅目安になる。",
+  注:"レンジの上限・下限での逆張りは、ブレイクした瞬間に最大の損失を生む。抜けたら即座に反対の判断へ切り替える規律が要る。"},
+ {name:"出来高を伴うブレイク",kana:"BREAKOUT",chart:"breakout",
+  形:"保ち合い上限を、平常比で膨らんだ出来高とともに抜ける。",
+  意:"新規の資金が入った証拠。出来高のないブレイクは、ただ売り物が薄いだけのことがある。",
+  戦:"「終値で抜けたか」「出来高は直近20日平均の1.5倍以上か」の2条件を機械的に確認する。",
+  注:"寄り天（寄り付きが高値）でのブレイクは失敗率が高い。日中値動きを見られない場合は終値判定に統一する。"}
+]},
+{sec:"五 移動平均線", items:[
+ {name:"SMAとEMA",kana:"MOVING AVERAGE",chart:"trendUp",
+  形:"一定期間の終値の平均。SMAは単純平均、EMAは直近を重く見る指数平滑平均。",
+  意:"平均取得単価の近似。線より上なら期間内の買い手は平均して含み益、下なら含み損。",
+  戦:"日足は5・25・75、週足は13・26が日本株の標準。まず線の「向き」、次に価格との位置関係を見る。",
+  注:"移動平均は必ず遅れる。急変時には役に立たず、転換の確認にしか使えない。"},
+ {name:"ゴールデンクロス / デッドクロス",kana:"GC / DC",chart:"goldenCross",
+  形:"短期線が長期線を下から上に抜けるのがGC、上から下に抜けるのがDC。",
+  意:"短期の需給が長期の需給を上回った（下回った）。",
+  戦:"長期線自体が上向きに転じてからのGCだけを採用すると精度が上がる。下向きの長期線を短期線が抜けるGCは戻りにすぎないことが多い。",
+  注:"最も有名で最も遅い。GCが出た時点で既に高値圏ということが頻繁にある。単独の売買根拠にはしない。"},
+ {name:"パーフェクトオーダー",kana:"PERFECT ORDER",chart:"trendUp",
+  形:"上から短期・中期・長期の順に並び、3本とも上向き（下降ならその逆）。",
+  意:"すべての時間軸の参加者が同じ方向を向いている、最も素直な状態。",
+  戦:"順張りの押し目買いが最も機能する局面。中期線までの押しを拾い、割ったら撤退という運用が明快。",
+  注:"崩れ始めが最も危ない。短期線が中期線を割った時点で「もう別の相場」と認識を切り替える。"},
+ {name:"グランビルの法則",kana:"GRANVILLE",chart:"trendUp",
+  形:"移動平均線と価格の位置関係から、買い4パターン・売り4パターンを定義したもの。",
+  意:"①上向きの線を価格が上抜け ②上向きの線を一時割れて戻る ③線の上で押して反発 ④線から下に離れすぎた反発、が買いの4型。売りはその鏡像。",
+  戦:"自分が今どの型で入っているかを言語化する枠組みとして使う。「④の乖離狙い」と「①の順張り」では持続期間も損切り位置も違う。",
+  注:"④の乖離狙いは逆張りであり、下降トレンド中に使うと下手なナンピンになる。線の向きが大前提。"},
+ {name:"移動平均乖離率",kana:"DISPARITY",chart:"spike",
+  形:"（現在値 − 移動平均）÷ 移動平均 × 100（%）。",
+  意:"平均からどれだけ離れたかの過熱度。",
+  戦:"銘柄ごとに過去の乖離率の上限・下限を調べ、その銘柄固有の水準で判断する。25日線から±15%などは大型株では滅多に出ない。",
+  注:"共通の閾値は存在しない。値がさ株・材料株・大型株で正常範囲がまったく違う。"}
+]},
+{sec:"六 オシレーター", items:[
+ {name:"RSI",kana:"RELATIVE STRENGTH INDEX",chart:"range",
+  形:"一定期間（通常14日）の値上がり幅と値下がり幅の比率を0〜100で表す。",
+  意:"70以上で買われすぎ、30以下で売られすぎ、が目安。",
+  戦:"レンジ相場での逆張り判断に有効。トレンド相場では「70に張り付いたまま上げ続ける」ため、逆張りではなく強さの確認に使う。",
+  注:"RSIが高いから売る、は最も損をする使い方のひとつ。まずトレンドかレンジかを判定してから使う指標。"},
+ {name:"MACD",kana:"MACD",chart:"goldenCross",
+  形:"短期EMAと長期EMAの差（MACD線）と、その平滑線（シグナル線）、両者の差（ヒストグラム）。",
+  意:"トレンドの方向と勢いを同時に見る。",
+  戦:"ゼロラインより上での買いシグナルは順張り、下での買いシグナルは反発狙い、と性格を分けて解釈する。ヒストグラムの縮小は勢いの減速を早めに教える。",
+  注:"横ばい相場ではクロスが頻発して機能しない。値幅が出ている局面専用の指標と考える。"},
+ {name:"ストキャスティクス",kana:"STOCHASTICS",chart:"range",
+  形:"直近の値幅の中で、現在値がどの位置にあるかを0〜100で示す。%Kと%D。",
+  意:"RSIより反応が速く、その分ダマシも多い。",
+  戦:"レンジ内での短期の売買タイミング取りに使う。80超・20割れからの反転クロスが基本形。",
+  注:"トレンド相場では張り付いて役に立たない。RSIと同じ弱点をより強く持つ。"},
+ {name:"ダイバージェンス",kana:"DIVERGENCE",chart:"divergence",
+  形:"価格は高値を切り上げているのに、RSIやMACDは高値を切り下げている（強気ダイバージェンスはその逆）。",
+  意:"値段は上がっているが、上げの勢いそのものは落ちている＝内部が弱っている。",
+  戦:"天底の予兆として最も価値のあるシグナルのひとつ。ただし単独で売買せず、価格側の型（包み線・ネックライン割れなど）が出るまで待って執行する。",
+  注:"ダイバージェンスは発生してから実際の転換まで数週間かかることがある。早すぎる逆張りの最大の原因。"}
+]},
+{sec:"七 ボラティリティと出来高", items:[
+ {name:"ボリンジャーバンド",kana:"BOLLINGER BANDS",chart:"range",
+  形:"移動平均を中心に、標準偏差の±1σ・±2σを描いた帯。",
+  意:"統計上、価格は±2σの内側に約95%収まる。帯の幅がボラティリティそのもの。",
+  戦:"開発者本来の用法は逆張りではなく順張り。バンドの拡大方向についていく。バンド幅の絶対値を、損切り幅やポジションサイズの設計に使うのが実務的。",
+  注:"「+2σだから売り」は誤用として有名。分布は正規分布ではなく、株価は外側に張り付く性質がある。"},
+ {name:"バンドウォークとスクイーズ",kana:"WALK / SQUEEZE",chart:"bandwalk",
+  形:"+2σに沿って上げ続けるのがバンドウォーク。バンド幅が極端に狭くなるのがスクイーズ。",
+  意:"ウォークは強いトレンドの進行中、スクイーズはエネルギーの蓄積で、直後に大きな放れが来やすい。",
+  戦:"スクイーズを見つけたら方向を予想せず、抜けた方向に乗る準備だけしておく。監視リスト入りの基準として優秀。",
+  注:"スクイーズの放れは初動でダマシが出やすい。ブレイク当日ではなく、翌日の確認まで待つ手もある。"},
+ {name:"ATR",kana:"AVERAGE TRUE RANGE",chart:"spike",
+  形:"1日の値幅（前日終値からの窓を含む）の平均。",
+  意:"その銘柄が普段どれだけ動くかの物差し。方向ではなく大きさだけを見る。",
+  戦:"損切り幅をATRの1.5〜2倍に置くと、銘柄ごとのボラティリティに合わせて自動的に適正化される。値がさ株と低位株で同じ「50円」を使う不合理を避けられる。",
+  注:"決算やイベントでATRは急拡大する。イベント前に平常時のATRで損切りを置くと、ほぼ確実に狩られる。"},
+ {name:"出来高",kana:"VOLUME",chart:"breakout",
+  形:"売買が成立した株数。ローソク足の下に棒で表示する。",
+  意:"価格が「どれだけの合意で」動いたかの重み。価格が主役、出来高は裏付け。",
+  戦:"上昇＋出来高増＝健全、上昇＋出来高減＝上値の重さ、下落＋出来高急増＝投げ売り（底の候補）。この3分類だけで多くが説明できる。",
+  注:"日本株は権利落ち日・指数入替日・SQ日に説明のつかない出来高が出る。カレンダーを併せて確認する。"},
+ {name:"VWAP",kana:"VWAP",chart:"trendUp",
+  形:"出来高加重平均価格。当日のすべての約定の平均単価。",
+  意:"その日に売買した参加者の平均コスト。機関投資家の執行基準でもある。",
+  戦:"日中値動きでは、VWAPより上で推移しているかが強弱の分岐になる。デイトレでなくとも、寄り天か引け強かの判定に使える。",
+  注:"日足チャートの分析では出番が少ない。時間軸を混同しない。"}
+]},
+{sec:"八 一目均衡表", items:[
+ {name:"一目均衡表の構成",kana:"ICHIMOKU",chart:"trendUp",
+  形:"転換線（9）・基準線（26）・先行スパン1と2が作る雲・遅行スパン（26日前にずらした終値）の5本。",
+  意:"時間の概念を組み込んだ日本発の総合指標。価格と時間の均衡が崩れる点を探す。",
+  戦:"最も実用的なのは雲。雲の上なら強気、下なら弱気、雲が厚いほど抜けにくい抵抗帯。26日先まで描かれるため、将来の抵抗水準を先に知れるのが他にない利点。",
+  注:"5本すべてを同時に見ると判断が固まらない。まず雲と価格の位置だけに絞って使うのが定石。"},
+ {name:"三役好転 / 三役逆転",kana:"SANYAKU",chart:"goldenCross",
+  形:"①転換線が基準線を上抜け ②遅行スパンが価格を上抜け ③価格が雲を上抜け、の3条件が揃うのが三役好転。",
+  意:"一目における最も強い買いシグナル。逆が三役逆転。",
+  戦:"3条件が「いつ揃ったか」を記録しておくと、後から自分の判断の検証ができる。条件が明快で機械判定しやすい。",
+  注:"シグナルが遅い。揃った時点で既に相当上昇していることが多く、新規参入より保有継続の根拠に向く。"}
+]},
+{sec:"九 チャートパターン", items:[
+ {name:"ダブルトップ / ダブルボトム",kana:"DOUBLE TOP",chart:"doubleTop",
+  形:"ほぼ同じ水準の高値を2度つけ、間の谷（ネックライン）を割る。ボトムはその逆。",
+  意:"同じ水準で2度跳ね返された＝上値が明確に重い。",
+  戦:"ネックライン割れが完成条件。目標値幅は高値からネックラインまでの距離を下に投影する。2つ目の天井の出来高が1つ目より少ないと信頼度が上がる。",
+  注:"ネックラインを割る前に「ダブルトップだ」と決めつけるのが最も多い誤り。多くはそのまま上抜けていく。"},
+ {name:"三尊天井 / 逆三尊",kana:"HEAD & SHOULDERS",chart:"headShoulders",
+  形:"中央の高値が最も高い3つの山。左右の肩がほぼ同水準。",
+  意:"買いの主力が2度目の高値更新に失敗し、3度目で力尽きた形。",
+  戦:"ネックライン割れ＋出来高増で完成。戻り売りの起点として、右肩の高値が明快な損切り水準になる。",
+  注:"日本株の中小型株では形が崩れやすく、事後的にしか認識できないことが多い。「今作られている途中」の判定は当てにしない。"},
+ {name:"三角保ち合い",kana:"TRIANGLE",chart:"triangle",
+  形:"高値切り下げ・安値切り上げで値幅が収束していく。上辺が水平なら上昇三角、下辺が水平なら下降三角。",
+  意:"買いと売りの見解が収束し、放れの直前。",
+  戦:"収束の頂点の手前（7〜8割地点）で抜けるものが最も素直。ブレイク方向に順張りし、三角形の最大値幅を目標に置く。",
+  注:"頂点近くまで抜けずに引っ張った三角形はダマシが増える。時間切れで見送る判断も必要。"},
+ {name:"フラッグ / ペナント",kana:"FLAG",chart:"flag",
+  形:"急騰（ポール）のあと、緩やかに右下がりの狭いレンジで調整し、再び上放れる。",
+  意:"利確売りをこなしている健全な中断。酒田の三法と同じ思想。",
+  戦:"調整が浅く、期間が短いほど良い。ポールの値幅を上放れ地点に足したものが目標値。",
+  注:"調整がポールの半値を超えて深くなったらフラッグではなく天井形成。深さで判定を切り替える。"},
+ {name:"カップウィズハンドル",kana:"CUP WITH HANDLE",chart:"cup",
+  形:"丸い底（カップ）を作って戻り、右端で浅い押し（ハンドル）を作ってから上放れる。",
+  意:"時間をかけた需給の入れ替わり。長期の底打ちの型。",
+  戦:"ハンドルの高値を出来高を伴って抜けたところが買い場。数か月単位の形なので週足で探す。",
+  注:"完成に数か月かかる。日足だけを見ていると存在に気づけない。"}
+]},
+{sec:"十 実践編 — 判断と資金管理", items:[
+ {name:"損切りラインの置き方",kana:"STOP LOSS",chart:"trendUp",
+  形:"①直近の押し安値の少し下 ②ATRの1.5〜2倍下 ③支持線の下、のいずれか。",
+  意:"損切りとは「この水準に来たら、自分のシナリオが間違っていたと確定する」点のこと。損失許容額から逆算するものではない。",
+  戦:"エントリーの前に、チャート上で「ここを割ったら判断が誤り」という価格を先に決める。その価格と現在値の距離が、そのまま1株あたりのリスク。今日からできる最小の実践はこれ一つ。",
+  注:"含み損を抱えてから損切りラインを動かすのが最大の失敗パターン。動かすなら利益方向にだけ動かす。"},
+ {name:"リスクリワードと期待値",kana:"RISK / REWARD",chart:"breakout",
+  形:"（利確目標までの値幅）÷（損切りまでの値幅）。2以上が目安。",
+  意:"勝率だけでは勝てない。勝率40%でもリスクリワード3なら期待値はプラス。",
+  戦:"エントリー前に「上値の抵抗はどこか」「損切りはどこか」を両方チャートから読み、比率が2を下回るなら見送る。これだけで無駄なエントリーが半減する。",
+  注:"目標値を願望で高く置けば比率はいくらでも良く見える。目標は必ず過去の抵抗水準に根拠を置く。"},
+ {name:"ポジションサイジング",kana:"POSITION SIZING",chart:"range",
+  形:"1回の取引で許容する損失を資産の1〜2%に固定し、株数＝許容損失額 ÷（entry − 損切り価格）で決める。",
+  意:"どの銘柄を買うかより、いくら買うかのほうが成績を支配する。",
+  戦:"日本株は100株単位なので、計算結果が100株未満になる銘柄は「自分の資金では扱えない銘柄」と判定する。この考え方は値がさ株の扱いを冷静にする。",
+  注:"単元の都合で株数を切り上げると、そこだけリスクが2倍になる。切り上げるのではなく見送る。"},
+ {name:"ダマシの見分け方",kana:"FALSE BREAKOUT",chart:"breakout",
+  形:"ブレイクしたのに戻される。抜けた水準を終値で維持できない。",
+  意:"薄商いでの一時的な突破、あるいは仕掛け。",
+  戦:"①終値で判定する ②出来高が平常の1.5倍以上か ③翌日も水準を維持したか、の3点で確認する。1点でも欠ければ様子見に格下げする。",
+  注:"「ダマシを避ける」と「機会を逃す」は表裏一体。確認を厚くするほどエントリー価格は不利になる。どこで妥協するかを事前に決めておく。"},
+ {name:"時間軸の使い分け",kana:"MULTI TIMEFRAME",chart:"trendUp",
+  形:"週足で方向、日足でタイミング、という順序で見る。",
+  意:"上位の時間軸のトレンドに逆らう取引は、勝てても小さく、負けると大きい。",
+  戦:"毎回チャートを開いたら必ず週足から見る、と順序を固定する。週足が下向きの銘柄では買いを見送るだけで成績は安定する。",
+  注:"日足で良い形に見えると、週足を見ずに飛びつきたくなる。順序を破りたくなった時が最も危ない。"},
+ {name:"決算・イベントとテクニカル",kana:"EVENTS",chart:"spike",
+  形:"決算発表の前後で、それまでのチャートの形が無効化されること。",
+  意:"テクニカルは需給の履歴。新しい情報が入れば履歴は上書きされる。窓を空けた瞬間に支持線は意味を失う。",
+  戦:"保有銘柄の決算日は必ずカレンダーに入れ、跨ぐか外すかを事前に決める。跨ぐと決めたら、逆指値が窓で意味を持たないことも織り込んでおく。",
+  注:"逆指値は「その値段で売れる」保証ではない。窓を空けて下に飛べば、逆指値価格より大幅に不利な価格で約定する。"},
+ {name:"逆指値の実務",kana:"STOP ORDER",chart:"breakout",
+  形:"指定価格に達したら成行（または指値）で発注される注文。",
+  意:"見ていられない時間の保険。撤退ラインを自動化する道具。",
+  戦:"「終値で判定して翌営業日に執行」と「ザラ場のタッチで自動執行」は別のルール。どちらを採用しているかを条件表に明記する。逆指値には有効期限があるため、失効日を管理表に持つ。",
+  注:"ザラ場タッチ方式は、一瞬の下ヒゲで狩られてから戻る展開が起きる。ヒゲの多い銘柄では終値判定のほうが噛み合うことがある。"},
+ {name:"テクニカルが効かない場面",kana:"WHEN IT FAILS",chart:"spike",
+  形:"①出来高が極端に少ない銘柄 ②TOB・増資・不祥事などの一発材料 ③指数全体が動くマクロショック。",
+  意:"テクニカルは多数の参加者の行動の平均から成り立つ。参加者が少ない、または全員が同じ外部要因で動く場面では前提が崩れる。",
+  戦:"効かない場面をあらかじめ列挙し、その時はチャートを根拠にしないと決めておく。指数が数%動いた日に個別のチャート分析をしても意味は薄い。",
+  注:"効かない局面で無理に型を当てはめるのが、テクニカルを学んだ人の典型的な失敗。使わない判断も技術のうち。"}
+]}
+];
+/* ============================================================
+   罫線生成エンジン + 指標 + 描画
+   ============================================================ */
+const C = {shu:'#D8422E', hanada:'#3C6FA8', kincha:'#C8963E', nibi:'#8A94A6',
+           line:'#2A3A4F', bg:'#0d1725', kinari:'#EDE6D6', midori:'#5E9E7E'};
+
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R = mulberry((Math.random()*1e9)|0);
+function nrand(){let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function pick(a){return a[Math.floor(R()*a.length)]}
+function rnd(a,b){return a+R()*(b-a)}
+
+/* --- 折れ線（ピボット）から終値列を作る --- */
+function pathFrom(pivots, n, noise){
+  const out=[]; let dev=0;
+  for(let i=0;i<n;i++){
+    const x=i/(n-1);
+    let k=0; while(k<pivots.length-2 && pivots[k+1][0]<x) k++;
+    const [x0,y0]=pivots[k],[x1,y1]=pivots[k+1];
+    const t=(x-x0)/Math.max(1e-9,x1-x0);
+    const s=t*t*(3-2*t);                       // なめらかに補間
+    const base=y0+(y1-y0)*Math.max(0,Math.min(1,s));
+    dev = dev*0.82 + nrand()*noise;            // 平均回帰するノイズ
+    out.push(base*(1+dev));
+  }
+  return out;
+}
+
+/* --- 終値列を日足に変換 --- */
+function toCandles(closes, base, vol){
+  const d=[]; let prev=closes[0]*base;
+  const start=new Date(2026,0,5);
+  for(let i=0;i<closes.length;i++){
+    const c=closes[i]*base;
+    const gap=prev*(1+nrand()*vol*0.28);
+    const o=i===0?c*(1-vol*0.3):gap;
+    const span=Math.abs(c-o)+prev*vol*rnd(0.35,1.05);
+    const h=Math.max(o,c)+span*rnd(0.05,0.45);
+    const l=Math.min(o,c)-span*rnd(0.05,0.45);
+    const mv=Math.abs(c-prev)/Math.max(prev,1);
+    const v=Math.round(1e6*rnd(0.6,1.4)*(1+mv*22));
+    const dt=new Date(start.getTime()); dt.setDate(dt.getDate()+Math.floor(i*1.4));
+    d.push({t:fmtD(dt),o:r2(o),h:r2(h),l:r2(l),c:r2(c),v});
+    prev=c;
+  }
+  return d;
+}
+function r2(x){return Math.round(x*10)/10}
+function fmtD(d){return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')}
+
+/* --- 1本作る（微細パターンの注入用） --- */
+function mk(prev, o, c, hx, lx, vmul){
+  const h=Math.max(o,c)*(1+hx), l=Math.min(o,c)*(1-lx);
+  return {t:prev.t, o:r2(o), h:r2(h), l:r2(l), c:r2(c), v:Math.round(1.1e6*vmul*rnd(0.8,1.2))};
+}
+function nextDate(d){const p=d.split('/');const dt=new Date(+p[0],+p[1]-1,+p[2]);dt.setDate(dt.getDate()+Math.floor(rnd(1,3)));return fmtD(dt)}
+
+/* --- 背景となる地合いを作る（安値圏 / 高値圏 / 横ばい） --- */
+function backdrop(kind,n){
+  const p = kind==='low'  ? [[0,1.14],[0.55,1.0],[1,0.95]]
+          : kind==='high' ? [[0,0.88],[0.55,1.02],[1,1.1]]
+          :                 [[0,1],[0.5,1.02],[1,0.99]];
+  return toCandles(pathFrom(p,n,0.006), rnd(1200,4600), 0.017);
+}
+/* 直近k本を差し替えて型を作る */
+function inject(kind,n,fn){
+  const d=backdrop(kind,n-6); let last=d[d.length-1];
+  const add=fn(last, last.c*rnd(0.008,0.02));
+  add.forEach(a=>{a.t=nextDate(last.t); d.push(a); last=a;});
+  return {data:d, hi:[d.length-add.length, d.length-1]};
+}
+
+/* ============ 型の生成 ============ */
+const GEN = {
+  bigBull:   ()=>inject('low',40,(p,u)=>{const o=p.c*(1-rnd(0,.004));return[mk(p,o,o*(1+rnd(.055,.085)),.004,.004,2.4)]}),
+  bigBear:   ()=>inject('high',40,(p,u)=>{const o=p.c*(1+rnd(0,.004));return[mk(p,o,o*(1-rnd(.055,.085)),.004,.004,2.4)]}),
+  upperShadow:()=>inject('high',40,(p,u)=>{const o=p.c*(1+rnd(0,.003));const c=o*(1-rnd(.002,.008));const h=(Math.max(o,c)*(1+rnd(.045,.07)));return[{t:p.t,o:r2(o),h:r2(h),l:r2(Math.min(o,c)*(1-.004)),c:r2(c),v:Math.round(2.1e6)}]}),
+  hammer:    ()=>inject('low',40,(p,u)=>{const o=p.c*(1-rnd(0,.003));const c=o*(1+rnd(.002,.008));const l=(Math.min(o,c)*(1-rnd(.045,.07)));return[{t:p.t,o:r2(o),h:r2(Math.max(o,c)*1.004),l:r2(l),c:r2(c),v:Math.round(2.2e6)}]}),
+  doji:      ()=>inject(pick(['low','high']),40,(p,u)=>{const o=p.c;const c=o*(1+rnd(-.0012,.0012));return[{t:p.t,o:r2(o),h:r2(o*(1+rnd(.018,.03))),l:r2(o*(1-rnd(.018,.03))),c:r2(c),v:Math.round(1.4e6)}]}),
+  bullEngulfing:()=>inject('low',40,(p,u)=>{
+     const o1=p.c*(1+rnd(0,.004)), c1=o1*(1-rnd(.018,.03));
+     const a=mk(p,o1,c1,.004,.006,1.0);
+     const o2=c1*(1-rnd(.002,.008)), c2=o1*(1+rnd(.012,.025));
+     return[a, mk(p,o2,c2,.005,.004,2.3)]}),
+  bearEngulfing:()=>inject('high',40,(p,u)=>{
+     const o1=p.c*(1-rnd(0,.004)), c1=o1*(1+rnd(.018,.03));
+     const a=mk(p,o1,c1,.006,.004,1.0);
+     const o2=c1*(1+rnd(.002,.008)), c2=o1*(1-rnd(.012,.025));
+     return[a, mk(p,o2,c2,.004,.005,2.3)]}),
+  harami:    ()=>inject(pick(['low','high']),40,(p,u)=>{
+     const up=R()<.5;
+     const o1=p.c, c1=up?o1*(1+rnd(.04,.055)):o1*(1-rnd(.04,.055));
+     const a=mk(p,o1,c1,.004,.004,1.8);
+     const mid=(o1+c1)/2, w=Math.abs(c1-o1)*.22;
+     return[a, mk(p,mid+w,mid-w*rnd(.4,1),.006,.006,.7)]}),
+  morningStar:()=>inject('low',40,(p,u)=>{
+     const o1=p.c, c1=o1*(1-rnd(.04,.055)); const a=mk(p,o1,c1,.004,.006,1.6);
+     const o2=c1*(1-rnd(.008,.016)), c2=o2*(1+rnd(-.004,.004)); const b=mk(p,o2,c2,.008,.01,.8);
+     const o3=Math.max(o2,c2)*(1+rnd(.004,.012)), c3=(o1+c1)/2*(1+rnd(.005,.02));
+     return[a,b,mk(p,o3,c3,.005,.004,2.2)]}),
+  eveningStar:()=>inject('high',40,(p,u)=>{
+     const o1=p.c, c1=o1*(1+rnd(.04,.055)); const a=mk(p,o1,c1,.006,.004,1.6);
+     const o2=c1*(1+rnd(.008,.016)), c2=o2*(1+rnd(-.004,.004)); const b=mk(p,o2,c2,.01,.008,.8);
+     const o3=Math.min(o2,c2)*(1-rnd(.004,.012)), c3=(o1+c1)/2*(1-rnd(.005,.02));
+     return[a,b,mk(p,o3,c3,.004,.005,2.2)]}),
+  tweezerTop:()=>inject('high',40,(p,u)=>{
+     const top=p.c*(1+rnd(.03,.045));
+     const o1=p.c, c1=top*(1-rnd(.004,.01));
+     const a={t:p.t,o:r2(o1),h:r2(top),l:r2(o1*.996),c:r2(c1),v:2e6};
+     const o2=c1*(1+rnd(.001,.006)), c2=o2*(1-rnd(.012,.025));
+     const h2=Math.max(top*(1+rnd(-.0008,.0008)), o2*1.001);
+     return[a,{t:p.t,o:r2(o2),h:r2(h2),l:r2(c2*.996),c:r2(c2),v:2.4e6}]}),
+  tweezerBottom:()=>inject('low',40,(p,u)=>{
+     const bot=p.c*(1-rnd(.03,.045));
+     const o1=p.c, c1=bot*(1+rnd(.004,.01));
+     const a={t:p.t,o:r2(o1),h:r2(o1*1.004),l:r2(bot),c:r2(c1),v:2e6};
+     const o2=c1*(1-rnd(.001,.006)), c2=o2*(1+rnd(.012,.025));
+     const l2=Math.min(bot*(1+rnd(-.0008,.0008)), o2*0.999);
+     return[a,{t:p.t,o:r2(o2),h:r2(c2*1.004),l:r2(l2),c:r2(c2),v:2.4e6}]}),
+  threeSoldiers:()=>inject('low',40,(p,u)=>{
+     const out=[];let prev=p;
+     for(let i=0;i<3;i++){const o=prev.c*(1+rnd(-.002,.004));const c=o*(1+rnd(.022,.04));
+       const x=mk(prev,o,c,.005,.004,1.6+i*.3); out.push(x); prev=x;}
+     return out}),
+  threeCrows:()=>inject('high',40,(p,u)=>{
+     const out=[];let prev=p;
+     for(let i=0;i<3;i++){const o=prev.c*(1+rnd(-.004,.002));const c=o*(1-rnd(.022,.04));
+       const x=mk(prev,o,c,.004,.005,1.6+i*.3); out.push(x); prev=x;}
+     return out}),
+  gapUp:     ()=>inject('mid',40,(p,u)=>{
+     const o=p.c*(1+rnd(.035,.055)); const c=o*(1+rnd(.005,.025));
+     const a=mk(p,o,c,.006,.002,3.2);
+     const o2=c*(1+rnd(-.004,.006)), c2=o2*(1+rnd(-.005,.02));
+     return[a, mk(p,o2,c2,.008,.006,1.6)]}),
+
+  /* ---- 大局のパターン ---- */
+  trendUp:   ()=>({data:toCandles(pathFrom([[0,1],[0.25,1.06],[0.5,1.14],[0.72,1.12],[1,1.3]],70,0.008),rnd(900,5200),0.016)}),
+  trendDown: ()=>({data:toCandles(pathFrom([[0,1.3],[0.3,1.2],[0.55,1.24],[0.8,1.08],[1,0.98]],70,0.008),rnd(900,5200),0.016)}),
+  range:     ()=>({data:toCandles(pathFrom([[0,1],[0.16,1.06],[0.33,0.95],[0.5,1.06],[0.66,0.95],[0.83,1.05],[1,0.98]],70,0.006),rnd(900,5200),0.014)}),
+  doubleTop: ()=>({data:toCandles(pathFrom([[0,0.86],[0.3,1.12],[0.47,1.0],[0.68,1.115],[0.85,0.99],[1,0.9]],70,0.007),rnd(900,5200),0.015)}),
+  doubleBottom:()=>({data:toCandles(pathFrom([[0,1.14],[0.3,0.88],[0.47,1.0],[0.68,0.885],[0.85,1.01],[1,1.1]],70,0.007),rnd(900,5200),0.015)}),
+  headShoulders:()=>({data:toCandles(pathFrom([[0,0.9],[0.2,1.08],[0.32,0.99],[0.5,1.2],[0.63,1.0],[0.8,1.08],[0.9,0.99],[1,0.91]],78,0.006),rnd(900,5200),0.015)}),
+  invHeadShoulders:()=>({data:toCandles(pathFrom([[0,1.1],[0.2,0.92],[0.32,1.01],[0.5,0.8],[0.63,1.0],[0.8,0.92],[0.9,1.01],[1,1.09]],78,0.006),rnd(900,5200),0.015)}),
+  triangle:  ()=>({data:toCandles(pathFrom([[0,0.92],[0.14,1.12],[0.28,0.95],[0.42,1.08],[0.55,0.985],[0.68,1.04],[0.78,1.005],[0.86,1.02],[1,1.16]],78,0.005),rnd(900,5200),0.014)}),
+  flag:      ()=>({data:toCandles(pathFrom([[0,0.9],[0.28,1.22],[0.42,1.15],[0.62,1.12],[0.72,1.17],[1,1.4]],70,0.006),rnd(900,5200),0.016)}),
+  cup:       ()=>{const p=[];for(let i=0;i<=10;i++){const x=i/10;p.push([x*0.8, 1.12-0.24*Math.sin(Math.PI*x)]);}
+                  p.push([0.88,1.05],[0.94,1.03],[1,1.2]); return {data:toCandles(pathFrom(p,80,0.005),rnd(900,5200),0.014)}},
+  breakout:  ()=>({data:toCandles(pathFrom([[0,1],[0.2,1.05],[0.38,0.96],[0.56,1.05],[0.72,0.97],[0.82,1.06],[1,1.24]],72,0.005),rnd(900,5200),0.015)}),
+  goldenCross:()=>({data:toCandles(pathFrom([[0,1.16],[0.3,0.98],[0.5,0.92],[0.68,1.0],[1,1.15]],80,0.007),rnd(900,5200),0.015), opts:{sma:[5,25]}}),
+  deadCross: ()=>({data:toCandles(pathFrom([[0,0.9],[0.3,1.1],[0.5,1.16],[0.68,1.06],[1,0.92]],80,0.007),rnd(900,5200),0.015), opts:{sma:[5,25]}}),
+  bandwalk:  ()=>({data:toCandles(pathFrom([[0,1],[1,1.42]],70,0.0035),rnd(900,5200),0.011), opts:{bb:true}}),
+  spike:     ()=>inject('mid',48,(p,u)=>{const o=p.c*(1+rnd(.07,.11));const c=o*(1+rnd(.0,.03));return[mk(p,o,c,.01,.006,5.5)]}),
+  divergence:()=>{
+     let d,tries=0;
+     do{ d=toCandles(pathFrom([[0,0.9],[0.22,1.16],[0.4,1.04],[0.62,1.19],[0.8,1.09],[1,1.02]],80,0.006),rnd(900,5200),0.014); tries++;
+     }while(tries<12 && !divOK(d));
+     return {data:d, opts:{rsi:true}}}
+};
+function divOK(d){
+  const r=rsi(d.map(x=>x.c),14); const n=d.length;
+  const p1=argmax(d.map(x=>x.h).slice(10,Math.floor(n*0.45)))+10;
+  const p2=argmax(d.map(x=>x.h).slice(Math.floor(n*0.5),Math.floor(n*0.8)))+Math.floor(n*0.5);
+  return d[p2].h>d[p1].h && r[p2]!=null && r[p1]!=null && r[p2]<r[p1]-4;
+}
+function argmax(a){let b=0;for(let i=1;i<a.length;i++)if(a[i]>a[b])b=i;return b}
+
+/* ============ 指標 ============ */
+function sma(v,p){const o=[];let s=0;for(let i=0;i<v.length;i++){s+=v[i];if(i>=p)s-=v[i-p];o.push(i>=p-1?s/p:null)}return o}
+function ema(v,p){const o=[];const k=2/(p+1);let e=null;for(let i=0;i<v.length;i++){e=e==null?v[i]:v[i]*k+e*(1-k);o.push(i>=p-1?e:null)}return o}
+function rsi(v,p){const o=[null];let g=0,l=0;
+  for(let i=1;i<v.length;i++){const d=v[i]-v[i-1];const up=Math.max(d,0),dn=Math.max(-d,0);
+    if(i<=p){g+=up/p;l+=dn/p;o.push(i<p?null:100-100/(1+g/(l||1e-9)));}
+    else{g=(g*(p-1)+up)/p;l=(l*(p-1)+dn)/p;o.push(100-100/(1+g/(l||1e-9)));}}
+  return o}
+function bb(v,p,k){const m=sma(v,p);const u=[],d=[];
+  for(let i=0;i<v.length;i++){if(m[i]==null){u.push(null);d.push(null);continue}
+    let s=0;for(let j=i-p+1;j<=i;j++)s+=(v[j]-m[i])**2;const sd=Math.sqrt(s/p);
+    u.push(m[i]+k*sd);d.push(m[i]-k*sd)}
+  return {m,u,d}}
+function macd(v){const f=ema(v,12),s=ema(v,26);const m=v.map((_,i)=>(f[i]!=null&&s[i]!=null)?f[i]-s[i]:null);
+  const valid=m.map(x=>x==null?0:x);const sig=ema(valid,9);return {m,sig}}
+function atr(d,p){const tr=d.map((c,i)=>i===0?c.h-c.l:Math.max(c.h-c.l,Math.abs(c.h-d[i-1].c),Math.abs(c.l-d[i-1].c)));
+  return sma(tr,p)}
+
+/* ============ 描画 ============ */
+function draw(cv, data, opt){
+  opt=opt||{};
+  const dpr=Math.min(window.devicePixelRatio||1,2.5);
+  const W=cv.clientWidth||320;
+  const showV=opt.vol!==false, showR=!!opt.rsi;
+  const H=opt.h || (showR?300:(showV?250:200));
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
+  const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,W,H); g.fillStyle=C.bg; g.fillRect(0,0,W,H);
+  if(!data||!data.length) return;
+
+  const padL=6, padR=48, padT=8;
+  const rsiH=showR?54:0, volH=showV?42:0;
+  const priceH=H-padT-volH-rsiH-14;
+  const n=data.length, iw=(W-padL-padR)/n, bw=Math.max(1.2,Math.min(iw*0.66,11));
+
+  const closes=data.map(d=>d.c);
+  const smas=(opt.sma||[5,25,75]).map(p=>({p,v:sma(closes,p)}));
+  const band=opt.bb?bb(closes,20,2):null;
+
+  let hi=-Infinity, lo=Infinity;
+  data.forEach(d=>{hi=Math.max(hi,d.h);lo=Math.min(lo,d.l)});
+  smas.forEach(s=>s.v.forEach(x=>{if(x!=null){hi=Math.max(hi,x);lo=Math.min(lo,x)}}));
+  if(band){band.u.forEach(x=>{if(x!=null)hi=Math.max(hi,x)});band.d.forEach(x=>{if(x!=null)lo=Math.min(lo,x)})}
+  const pad=(hi-lo)*0.08; hi+=pad; lo-=pad;
+  const Y=p=>padT+priceH-(p-lo)/(hi-lo)*priceH;
+  const X=i=>padL+iw*i+iw/2;
+
+  /* 目盛 */
+  g.font='9px ui-monospace,monospace'; g.textAlign='left';
+  for(let k=0;k<=4;k++){
+    const p=lo+(hi-lo)*k/4, y=Y(p);
+    g.strokeStyle='rgba(42,58,79,.55)'; g.beginPath(); g.moveTo(padL,y); g.lineTo(W-padR,y); g.stroke();
+    g.fillStyle=C.nibi; g.fillText(Math.round(p).toLocaleString(), W-padR+5, y+3);
+  }
+  /* ハイライト帯 */
+  if(opt.hi){
+    g.fillStyle='rgba(200,150,62,.10)';
+    g.fillRect(padL+iw*opt.hi[0], padT, iw*(opt.hi[1]-opt.hi[0]+1), priceH);
+  }
+  /* ボリンジャー */
+  if(band){
+    const ln=(arr,col,dash)=>{g.setLineDash(dash||[]);g.strokeStyle=col;g.lineWidth=1;g.beginPath();let st=false;
+      arr.forEach((x,i)=>{if(x==null)return;st?g.lineTo(X(i),Y(x)):(g.moveTo(X(i),Y(x)),st=true)});g.stroke();g.setLineDash([])};
+    ln(band.u,'rgba(200,150,62,.55)',[3,3]); ln(band.d,'rgba(200,150,62,.55)',[3,3]); ln(band.m,'rgba(200,150,62,.35)');
+  }
+  /* ローソク */
+  const drawTo = opt.reveal!=null?opt.reveal:n-1;
+  for(let i=0;i<=drawTo && i<n;i++){
+    const d=data[i], up=d.c>=d.o, col=up?C.shu:C.hanada;
+    g.strokeStyle=col; g.fillStyle=col; g.lineWidth=1;
+    g.beginPath(); g.moveTo(X(i),Y(d.h)); g.lineTo(X(i),Y(d.l)); g.stroke();
+    const y1=Y(Math.max(d.o,d.c)), y2=Y(Math.min(d.o,d.c));
+    if(up){ g.fillRect(X(i)-bw/2, y1, bw, Math.max(1,y2-y1)); }
+    else  { g.fillRect(X(i)-bw/2, y1, bw, Math.max(1,y2-y1)); }
+  }
+  /* 移動平均 */
+  const cols=['#EDE6D6','#C8963E','#5E9E7E'];
+  smas.forEach((s,k)=>{
+    g.strokeStyle=cols[k%3]; g.globalAlpha=.85; g.lineWidth=1.1; g.beginPath(); let st=false;
+    s.v.forEach((x,i)=>{if(x==null||i>drawTo)return;st?g.lineTo(X(i),Y(x)):(g.moveTo(X(i),Y(x)),st=true)});
+    g.stroke(); g.globalAlpha=1;
+  });
+  /* 出来高 */
+  if(showV){
+    const vTop=padT+priceH+8, mv=Math.max(...data.map(d=>d.v));
+    data.forEach((d,i)=>{ if(i>drawTo)return;
+      const h=Math.max(1,(d.v/mv)*volH);
+      g.fillStyle=d.c>=d.o?'rgba(216,66,46,.5)':'rgba(60,111,168,.5)';
+      g.fillRect(X(i)-bw/2, vTop+volH-h, bw, h);
+    });
+    g.fillStyle=C.nibi; g.font='9px ui-monospace,monospace'; g.fillText('出来高', padL+2, vTop+9);
+  }
+  /* RSI */
+  if(showR){
+    const rTop=padT+priceH+volH+16, rv=rsi(closes,14);
+    g.strokeStyle='rgba(42,58,79,.8)'; g.strokeRect(padL, rTop, W-padL-padR, rsiH);
+    [30,70].forEach(lv=>{const y=rTop+rsiH-(lv/100)*rsiH;
+      g.setLineDash([2,3]); g.strokeStyle='rgba(138,148,166,.45)'; g.beginPath(); g.moveTo(padL,y); g.lineTo(W-padR,y); g.stroke(); g.setLineDash([]);
+      g.fillStyle=C.nibi; g.fillText(String(lv), W-padR+5, y+3);});
+    g.strokeStyle=C.kincha; g.lineWidth=1.2; g.beginPath(); let st=false;
+    rv.forEach((x,i)=>{if(x==null||i>drawTo)return;const y=rTop+rsiH-(x/100)*rsiH;st?g.lineTo(X(i),y):(g.moveTo(X(i),y),st=true)});
+    g.stroke();
+    g.fillStyle=C.nibi; g.fillText('RSI(14)', padL+3, rTop+10);
+  }
+  /* 凡例 */
+  g.font='9px ui-monospace,monospace'; g.textAlign='left';
+  let lx=padL+2;
+  smas.forEach((s,k)=>{g.fillStyle=cols[k%3];g.fillText(s.p+'日',lx,padT+9);lx+=26});
+}
+/* ============================================================
+   保存（GitHub Pages では localStorage、使えない環境では一時保存）
+   ============================================================ */
+const store = (()=>{ let mem={};
+  try{ const k='__kk'; localStorage.setItem(k,'1'); localStorage.removeItem(k);
+    return {get:k=>{try{return JSON.parse(localStorage.getItem('keisen:'+k))}catch(e){return null}},
+            set:(k,v)=>{try{localStorage.setItem('keisen:'+k,JSON.stringify(v))}catch(e){mem[k]=v}}};
+  }catch(e){ return {get:k=>mem[k]??null, set:(k,v)=>{mem[k]=v}} }
+})();
+
+/* ============================================================
+   稽古（クイズ）
+   ============================================================ */
+const QUIZ = [
+ {id:'bigBull',lv:1,label:'大陽線',why:'始値から引けまで一方的に買われた長い陽線。安値圏＋出来高増なら転換の起点、天井圏なら買い尽くしの疑い。'},
+ {id:'bigBear',lv:1,label:'大陰線',why:'終始売り優勢の長い陰線。高値圏で出たらその日の高値が抵抗になり、撤退条件の見直しどころ。'},
+ {id:'upperShadow',lv:1,label:'上影陰線（トンカチ）',why:'買い上げたが押し戻された。ヒゲの先端が抵抗として記録される。高値圏なら利確の一次シグナル。'},
+ {id:'hammer',lv:1,label:'下影陽線（カラカサ）',why:'売られたが買い戻された。安値圏なら下値の需要の証拠で、そのヒゲ安値が損切り基準に使える。'},
+ {id:'doji',lv:1,label:'十字線（同時線）',why:'始値と終値がほぼ同値。伸びきったトレンドの先端に出れば転換の予告、保ち合い中なら意味は薄い。'},
+ {id:'bullEngulfing',lv:2,label:'陽の包み線',why:'前日の陰線の実体を陽線が包む。安値圏＋出来高増なら信頼度が高く、包んだ陽線の安値が撤退ラインになる。'},
+ {id:'bearEngulfing',lv:2,label:'陰の包み線',why:'前日の陽線の実体を陰線が包む。高値圏なら買い方の敗北で、包んだ陰線の高値が抵抗になる。'},
+ {id:'harami',lv:2,label:'はらみ線',why:'大きな実体の内側に小さな実体。勢いの減速。高安がそのまま短期レンジになり、抜けた方向につく型。'},
+ {id:'morningStar',lv:2,label:'明けの明星',why:'大陰線→星→大陽線。底打ちの代表型。3本目が1本目の実体の半値以上戻していれば信頼度が上がる。'},
+ {id:'eveningStar',lv:2,label:'宵の明星',why:'大陽線→星→大陰線。天井形成。星の高値が以後の抵抗となり、利確の実行トリガーに使いやすい。'},
+ {id:'tweezerTop',lv:2,label:'毛抜き天井',why:'同じ高値で2度跳ね返された。その水準に板の壁がある証拠で、数値として条件表に落としやすい。'},
+ {id:'tweezerBottom',lv:2,label:'毛抜き底',why:'同じ安値で2度支えられた。反発の起点として、その水準割れを撤退条件にできる。'},
+ {id:'threeSoldiers',lv:2,label:'赤三兵',why:'陽線3本で切り上げ。保ち合い離れで出れば上昇開始。上ヒゲが長い「先詰まり」は逆に上値の重さ。'},
+ {id:'threeCrows',lv:2,label:'三羽烏',why:'陰線3本で切り下げ。高値圏なら下降トレンド入りの宣言。1本目の高値回復までは買わない。'},
+ {id:'gapUp',lv:2,label:'窓（空）を開けた上放れ',why:'寄り前に需給が偏った証拠。窓は将来の支持帯になる。終値で窓を埋めたら勢いの終了と判定する。'},
+ {id:'doubleTop',lv:3,label:'ダブルトップ',why:'同水準の高値を2度。谷（ネックライン）割れで完成。目標は高値〜ネックラインの値幅を下に投影。'},
+ {id:'doubleBottom',lv:3,label:'ダブルボトム',why:'同水準の安値を2度。ネックライン超えが完成条件。出来高増を伴うかで信頼度が決まる。'},
+ {id:'headShoulders',lv:3,label:'三尊天井（ヘッド&ショルダー）',why:'中央が最も高い3つの山。ネックライン割れが確定条件で、右肩の高値が明快な損切り水準になる。'},
+ {id:'invHeadShoulders',lv:3,label:'逆三尊',why:'三尊の逆。安値圏で3度底を確認。ネックライン超えが買いの確定条件。'},
+ {id:'triangle',lv:3,label:'三角保ち合い',why:'高値切り下げ・安値切り上げで収束。頂点の7〜8割地点で抜けるものが素直。最大値幅が目標。'},
+ {id:'flag',lv:3,label:'フラッグ（上げ三法）',why:'急騰後の浅い調整から再上昇。ポールの値幅を上放れ地点に足したものが目標。調整が半値を超えたら不成立。'},
+ {id:'cup',lv:3,label:'カップウィズハンドル',why:'丸い底＋浅い押し。数か月かけて完成する長期の底打ち型。ハンドル高値超えが買い場。'},
+ {id:'goldenCross',lv:3,label:'ゴールデンクロス',why:'短期線が長期線を上抜け。長期線自体が上向きに転じてからのGCだけを採ると精度が上がる。'},
+ {id:'deadCross',lv:3,label:'デッドクロス',why:'短期線が長期線を下抜け。最も有名で最も遅いシグナル。単独では使わず位置とセットで判断する。'},
+ {id:'bandwalk',lv:3,label:'バンドウォーク',why:'+2σに沿って上げ続ける強いトレンド。ボリンジャーは逆張りではなく順張りの道具、の典型例。'},
+ {id:'divergence',lv:3,label:'ダイバージェンス',why:'価格は高値切り上げ、RSIは切り下げ。内部の勢いが落ちている。転換まで時間がかかるため単独では執行しない。'},
+ {id:'range',lv:3,label:'レンジ（保ち合い）',why:'上下の水準に挟まれた横ばい。レンジ幅がブレイク後の値幅目安。抜けたら即座に順張りへ切り替える。'},
+ {id:'breakout',lv:3,label:'保ち合い上放れ（ブレイク）',why:'出来高を伴って上限を突破。終値判定・出来高1.5倍・翌日の維持、の3点確認でダマシを減らす。'}
+];
+const LVNAME={1:'初級 — 一本の足',2:'中級 — 組み合わせ',3:'上級 — 大局と指標',0:'総合'};
+let qLevel = store.get('lv') ?? 1;
+let qCur=null, qDone=false;
+let qStat = store.get('stat') || {ok:0,n:0};
+
+function qPool(){ return qLevel===0?QUIZ:QUIZ.filter(q=>q.lv===qLevel) }
+function newQuiz(){
+  const pool=qPool(); qCur=pick(pool); qDone=false;
+  const g=GEN[qCur.id](); qCur.gen=g;
+  draw($('#q-canvas'), g.data, Object.assign({hi:g.hi, sma:g.opts&&g.opts.sma?g.opts.sma:[5,25]}, g.opts||{}));
+  $('#q-note').textContent='この罫線が示す型は？';
+  const others=pool.filter(q=>q.id!==qCur.id).sort(()=>R()-0.5).slice(0,3);
+  const opts=[qCur,...others].sort(()=>R()-0.5);
+  const box=$('#q-choices'); box.innerHTML='';
+  opts.forEach(o=>{ const b=document.createElement('button'); b.textContent=o.label;
+    b.onclick=()=>answer(b,o); box.appendChild(b) });
+  $('#q-verdict').innerHTML='';
+}
+function answer(btn,o){
+  if(qDone)return; qDone=true;
+  const right=o.id===qCur.id;
+  qStat.n++; if(right)qStat.ok++; store.set('stat',qStat); renderScore();
+  [...$('#q-choices').children].forEach(b=>{
+    if(b.textContent===qCur.label)b.classList.add('correct');
+    else if(b===btn)b.classList.add('wrong');
+    b.disabled=true;
+  });
+  $('#q-verdict').innerHTML='<div class="verdict"><b>'+(right?'正解 — ':'正解は ')+qCur.label+'</b><br>'+qCur.why+'</div>';
+}
+function renderScore(){
+  const r=qStat.n?Math.round(qStat.ok/qStat.n*100):0;
+  $('#q-score').textContent=qStat.ok+' / '+qStat.n+'（'+r+'%）';
+}
+function renderLevels(){
+  const box=$('#q-levels'); box.innerHTML='';
+  [1,2,3,0].forEach(lv=>{ const b=document.createElement('button');
+    b.className='chip'+(lv===qLevel?' on':''); b.textContent=LVNAME[lv];
+    b.onclick=()=>{qLevel=lv;store.set('lv',lv);renderLevels();newQuiz()}; box.appendChild(b) });
+}
+
+/* ============================================================
+   実戦（リプレイ演習）
+   ============================================================ */
+const DRILL_SHAPES=['trendUp','trendDown','range','doubleTop','doubleBottom','headShoulders',
+                    'invHeadShoulders','triangle','flag','breakout','cup','bandwalk'];
+let D={on:false};
+let dInd=0;
+const IND=[{sma:[5,25,75]},{sma:[5,25],bb:true},{sma:[5,25],rsi:true}];
+
+function newDrill(){
+  const shape=pick(DRILL_SHAPES);
+  const g=GEN[shape]();
+  let data=g.data;
+  while(data.length<105){                       // 40営業日ぶん進めるだけの長さを確保する
+    const ext=GEN[shape]().data, ratio=data[data.length-1].c/ext[0].c;
+    ext.forEach(x=>data.push({t:nextDate(data[data.length-1].t),o:r2(x.o*ratio),h:r2(x.h*ratio),l:r2(x.l*ratio),c:r2(x.c*ratio),v:x.v}));
+  }
+  D={on:true, data, shape, i:50, end:Math.min(data.length-1, 50+40), pos:0, entry:0,
+     cash:1000000, realized:0, log:[]};
+  $('#d-log').innerHTML='';
+  pushLog('開始 — '+D.data[D.i].t+' から。40営業日で判断する。');
+  renderDrill();
+}
+function pushLog(s){ D.log.unshift(s); $('#d-log').innerHTML=D.log.map(x=>'· '+x).join('<br>') }
+function renderDrill(){
+  const d=D.data[D.i], px=d.c;
+  draw($('#d-canvas'), D.data.slice(0, D.i+1), Object.assign({}, IND[dInd]));
+  $('#d-price').textContent=px.toLocaleString();
+  $('#d-pos').textContent=D.pos?('100株 @'+D.entry.toLocaleString()):'なし';
+  const pl=D.pos?Math.round((px-D.entry)*100):0;
+  const el=$('#d-pl'); el.textContent=(pl>0?'+':'')+pl.toLocaleString()+'円';
+  el.className=pl>0?'up':(pl<0?'down':'');
+  $('#d-left').textContent=(D.end-D.i)+'日';
+  $('#d-note').textContent=d.t+'　安値'+d.l.toLocaleString()+' / 高値'+d.h.toLocaleString();
+  const rec=store.get('drill')||{n:0,sum:0};
+  $('#d-total').textContent=rec.n?('通算 '+rec.n+'戦 '+(rec.sum>0?'+':'')+rec.sum.toLocaleString()+'円'):'通算 —';
+  $('#d-ind').textContent='指標：'+['5/25/75日線','ボリンジャー','RSI'][dInd];
+  ['#d-buy','#d-wait','#d-sell'].forEach(s=>$(s).disabled=!D.on);
+  if(D.on){ $('#d-buy').disabled=D.pos>0; $('#d-sell').disabled=D.pos===0 }
+}
+function step(act){
+  if(!D.on)return;
+  const px=D.data[D.i].c;
+  if(act==='buy'){ D.pos=100; D.entry=px; pushLog(D.data[D.i].t+' 買い 100株 @'+px.toLocaleString()) }
+  if(act==='sell'&&D.pos){ const p=Math.round((px-D.entry)*100); D.realized+=p; D.pos=0;
+    pushLog(D.data[D.i].t+' 手仕舞い @'+px.toLocaleString()+'（'+(p>0?'+':'')+p.toLocaleString()+'円）') }
+  D.i++;
+  if(D.i>=D.end){ finishDrill() } else renderDrill();
+}
+function finishDrill(){
+  const px=D.data[D.i].c;
+  if(D.pos){ const p=Math.round((px-D.entry)*100); D.realized+=p; D.pos=0;
+    pushLog('期限到来 — 強制手仕舞い @'+px.toLocaleString()+'（'+(p>0?'+':'')+p.toLocaleString()+'円）') }
+  D.on=false;
+  const rec=store.get('drill')||{n:0,sum:0}; rec.n++; rec.sum+=D.realized; store.set('drill',rec);
+  const first=D.data[50].c, last=px, bh=Math.round((last-first)*100);
+  const shapeName=(QUIZ.find(q=>q.id===D.shape)||{label:D.shape}).label;
+  const msg = D.realized>bh ? '買い持ち（'+(bh>0?'+':'')+bh.toLocaleString()+'円）を上回った。判断が値動きより速かった。'
+            : D.realized>0 ? '利益は残したが、単純な買い持ち（'+(bh>0?'+':'')+bh.toLocaleString()+'円）には届かなかった。'
+            : '損失。どの水準で「判断が誤り」と決めていたかを振り返る。';
+  $('#d-note').textContent='終了';
+  pushLog('結果 '+(D.realized>0?'+':'')+D.realized.toLocaleString()+'円 ／ この相場の型は「'+shapeName+'」。'+msg);
+  draw($('#d-canvas'), D.data, Object.assign({}, IND[dInd]));
+  renderDrill();
+}
+
+/* ============================================================
+   罫線帳（辞典）
+   ============================================================ */
+function renderDict(filter){
+  const wrap=$('#dict-list'); wrap.innerHTML=''; let no=0;
+  const f=(filter||'').trim();
+  DICT.forEach(sec=>{
+    const items=sec.items.filter(it=>!f || (it.name+it.kana+it.形+it.意+it.戦+it.注).includes(f));
+    if(!items.length)return;
+    const h=document.createElement('div'); h.className='dsec'; h.textContent=sec.sec; wrap.appendChild(h);
+    items.forEach(it=>{
+      no++;
+      const d=document.createElement('details'); d.className='entry';
+      d.innerHTML='<summary><span class="no">'+String(no).padStart(2,'0')+'</span>'+
+        '<span class="nm">'+it.name+'</span><span class="kn">'+it.kana+'</span></summary>'+
+        '<div class="body">'+
+        (GEN[it.chart]?'<div class="chartwrap mini"><canvas></canvas></div>':'')+
+        fld('形','かたち',it.形)+fld('意','読み方',it.意)+fld('戦','実戦での使い方',it.戦)+fld('注','落とし穴',it.注,'warn')+
+        '</div>';
+      d.addEventListener('toggle',()=>{
+        if(!d.open)return; const cv=d.querySelector('canvas'); if(!cv||cv.dataset.done)return;
+        const g=GEN[it.chart](); cv.dataset.done='1';
+        requestAnimationFrame(()=>draw(cv,g.data,Object.assign({h:150,vol:false,hi:g.hi,sma:[5,25]},g.opts||{})));
+      });
+      wrap.appendChild(d);
+    });
+  });
+  if(!wrap.children.length) wrap.innerHTML='<div class="panel"><p class="sub" style="margin:0">該当する項目がない。別の語で試す。</p></div>';
+}
+function fld(mark,label,text,cls){
+  return '<div class="field '+(cls||'')+'"><span class="lb">'+mark+'　'+label+'</span><p>'+text+'</p></div>';
+}
+
+/* ============================================================
+   実地（自分のチャートを読み込む）
+   ============================================================ */
+function parseCSV(txt){
+  const rows=txt.trim().split(/\r?\n/).map(l=>l.split(/[\t,;]/).map(s=>s.trim().replace(/^"|"$/g,'')));
+  const out=[];
+  rows.forEach(r=>{
+    if(r.length<5)return;
+    const dt=parseDate(r[0]); if(!dt)return;
+    const nums=r.slice(1,6).map(numify);
+    if(nums.slice(0,4).some(x=>x==null||!isFinite(x)||x<=0))return;
+    let v = r.length>=8 ? numify(r[r.length-1]) : nums[4];   // 株探形式は末尾が出来高、Yahoo形式は6列目
+    if(v==null||!isFinite(v)||v<100) v=nums[4]&&nums[4]>100?nums[4]:0;
+    out.push({t:dt,o:nums[0],h:nums[1],l:nums[2],c:nums[3],v:v});
+  });
+  out.sort((a,b)=>a.t<b.t?-1:1);
+  return out;
+}
+function numify(s){ if(s==null)return null; const x=String(s).replace(/[,\s円%]/g,''); if(x===''||isNaN(x))return null; return parseFloat(x) }
+function parseDate(s){
+  if(!s)return null;
+  let m=s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+  if(m)return m[1]+'/'+m[2].padStart(2,'0')+'/'+m[3].padStart(2,'0');
+  m=s.match(/^(\d{2})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+  if(m)return '20'+m[1]+'/'+m[2].padStart(2,'0')+'/'+m[3].padStart(2,'0');
+  m=s.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日/);
+  if(m)return m[1]+'/'+String(m[2]).padStart(2,'0')+'/'+String(m[3]).padStart(2,'0');
+  return null;
+}
+function chk(sig,label,text){
+  const cls=sig==='up'?'s-up':sig==='dn'?'s-dn':'s-nt';
+  const lb=sig==='up'?'強気':sig==='dn'?'弱気':'中立';
+  return '<div class="check"><span class="sig '+cls+'">'+lb+'</span><div><b>'+label+'</b><br>'+text+'</div></div>';
+}
+function diagnose(d){
+  const c=d.map(x=>x.c), n=d.length, last=d[n-1];
+  const s5=sma(c,5), s25=sma(c,25), s75=sma(c,75);
+  const r=rsi(c,14), b=bb(c,20,2), a=atr(d,14);
+  const f=x=>x==null?'—':Math.round(x*10)/10>=1000?Math.round(x).toLocaleString():(Math.round(x*10)/10).toLocaleString();
+  let out='';
+
+  /* トレンド */
+  if(s25[n-1]!=null){
+    const slope=s25[n-1]-s25[Math.max(0,n-11)];
+    const above=last.c>s25[n-1];
+    const sig=(slope>0&&above)?'up':(slope<0&&!above)?'dn':'nt';
+    out+=chk(sig,'トレンド（25日線）',
+      '25日線 '+f(s25[n-1])+'。直近10本で'+(slope>0?'上向き':'下向き')+'、終値は'+(above?'線の上':'線の下')+'。'+
+      (s75[n-1]!=null?'75日線 '+f(s75[n-1])+'。':''));
+  }
+  /* 並び */
+  if(s5[n-1]!=null&&s25[n-1]!=null&&s75[n-1]!=null){
+    const po=s5[n-1]>s25[n-1]&&s25[n-1]>s75[n-1], nb=s5[n-1]<s25[n-1]&&s25[n-1]<s75[n-1];
+    out+=chk(po?'up':nb?'dn':'nt','移動平均の並び',
+      po?'短期＞中期＞長期のパーフェクトオーダー。押し目買いが最も機能する並び。':
+      nb?'短期＜中期＜長期。戻り売り優位の並びで、逆張りの買いは分が悪い。':
+      '順序が入り乱れている。方向感がなく、指標より水準（支持・抵抗）で見るべき局面。');
+  }
+  /* クロス */
+  let cross=null;
+  for(let i=n-1;i>Math.max(25,n-16);i--){
+    if(s5[i]==null||s25[i]==null||s5[i-1]==null)continue;
+    if(s5[i-1]<=s25[i-1]&&s5[i]>s25[i]){cross={k:'GC',i};break}
+    if(s5[i-1]>=s25[i-1]&&s5[i]<s25[i]){cross={k:'DC',i};break}
+  }
+  out+=chk(cross?(cross.k==='GC'?'up':'dn'):'nt','5日線と25日線のクロス',
+    cross?(cross.k==='GC'?'ゴールデンクロス':'デッドクロス')+'が '+d[cross.i].t+'（'+(n-1-cross.i)+'本前）に発生。25日線自体の向きと合っているかを併せて確認する。'
+         :'直近15本ではクロスなし。');
+  /* RSI */
+  if(r[n-1]!=null){
+    const v=r[n-1];
+    out+=chk(v>=70?'dn':v<=30?'up':'nt','RSI(14)',
+      Math.round(v)+'。'+(v>=70?'買われすぎ圏。ただしトレンド相場では張り付いたまま上げ続けるため、これ単独では売らない。'
+      :v<=30?'売られすぎ圏。反発狙いはトレンドの向きを確認してから。'
+      :'中立圏。逆張りの根拠にはならない。'));
+  }
+  /* ボリンジャー */
+  if(b.u[n-1]!=null){
+    const pos=(last.c-b.d[n-1])/Math.max(1e-9,(b.u[n-1]-b.d[n-1]));
+    const width=(b.u[n-1]-b.d[n-1])/b.m[n-1]*100;
+    const widths=[]; for(let i=Math.max(0,n-60);i<n;i++) if(b.u[i]!=null) widths.push((b.u[i]-b.d[i])/b.m[i]*100);
+    const wmin=Math.min(...widths);
+    out+=chk(pos>0.85?'up':pos<0.15?'dn':'nt','ボリンジャーバンド(20,2σ)',
+      '+2σ '+f(b.u[n-1])+' / −2σ '+f(b.d[n-1])+'、バンド内の位置は'+Math.round(pos*100)+'%。バンド幅'+width.toFixed(1)+'%'+
+      (width<=wmin*1.15?'（直近60本で最も狭い水準＝スクイーズ。方向を予想せず、抜けた方向に備える局面）':'')+'。');
+  }
+  /* 高安からの距離 */
+  const win=Math.min(60,n);
+  const hi=Math.max(...d.slice(n-win).map(x=>x.h)), lo=Math.min(...d.slice(n-win).map(x=>x.l));
+  out+=chk('nt','直近'+win+'本の高値・安値',
+    '高値 '+f(hi)+'（終値から'+((last.c/hi-1)*100).toFixed(1)+'%）、安値 '+f(lo)+'（同 +'+((last.c/lo-1)*100).toFixed(1)+'%）。利確・撤退の水準はこの2つに紐づけて置く。');
+  /* 出来高 */
+  if(d.some(x=>x.v>0)){
+    const v5=avg(d.slice(-5).map(x=>x.v)), v25=avg(d.slice(-25).map(x=>x.v));
+    const ratio=v25?v5/v25:1;
+    out+=chk(ratio>1.5?(last.c>=d[n-2].c?'up':'dn'):'nt','出来高',
+      '直近5日平均は25日平均の'+ratio.toFixed(2)+'倍。'+
+      (ratio>1.5?'平常より明らかに膨らんでいる。価格の動きに裏付けがある状態。':
+       ratio<0.7?'細っている。ブレイクしても信頼度は低く、ダマシに注意。':'平常の範囲。'));
+  }
+  /* ローソク足の型 */
+  const pats=detectPatterns(d);
+  out+=chk(pats.sig,'直近のローソク足の型', pats.text);
+  /* 損切りの目安 */
+  if(a[n-1]!=null){
+    const l20=Math.min(...d.slice(-20).map(x=>x.l));
+    out+=chk('nt','損切り水準の候補（参考値）',
+      '① 直近20本の安値 '+f(l20)+'（現値比 '+((l20/last.c-1)*100).toFixed(1)+'%）　② 終値 − ATR(14)×2 = '+f(last.c-a[n-1]*2)+
+      '（ATR '+f(a[n-1])+'）。どちらも計算値であり、実際の撤退ラインはご自身の条件表と突き合わせて決めること。');
+  }
+  return out;
+}
+function avg(a){return a.reduce((x,y)=>x+y,0)/(a.length||1)}
+function detectPatterns(d){
+  const n=d.length, A=d[n-1], B=d[n-2], Cc=d[n-3];
+  const body=x=>Math.abs(x.c-x.o), rng=x=>Math.max(1e-9,x.h-x.l), up=x=>x.c>=x.o;
+  const lower=x=>Math.min(x.o,x.c)-x.l, upper=x=>x.h-Math.max(x.o,x.c);
+  const found=[]; let sig='nt';
+  if(B&&up(A)&&!up(B)&&A.c>B.o&&A.o<B.c){found.push('陽の包み線');sig='up'}
+  if(B&&!up(A)&&up(B)&&A.c<B.o&&A.o>B.c){found.push('陰の包み線');sig='dn'}
+  if(B&&Math.max(A.o,A.c)<Math.max(B.o,B.c)&&Math.min(A.o,A.c)>Math.min(B.o,B.c)&&body(B)>body(A)*2){found.push('はらみ線')}
+  if(lower(A)>rng(A)*0.6&&upper(A)<rng(A)*0.15){found.push('下影の長い足（カラカサ型）');if(sig==='nt')sig='up'}
+  else if(upper(A)>rng(A)*0.6&&lower(A)<rng(A)*0.15){found.push('上影の長い足（トンカチ型）');if(sig==='nt')sig='dn'}
+  else if(body(A)/rng(A)<0.06){found.push('十字線（同時線）')}
+  if(Cc&&up(A)&&up(B)&&up(Cc)&&A.c>B.c&&B.c>Cc.c){found.push('赤三兵');sig='up'}
+  if(Cc&&!up(A)&&!up(B)&&!up(Cc)&&A.c<B.c&&B.c<Cc.c){found.push('三羽烏');sig='dn'}
+  for(let k=1;k<=3&&n-k-1>=0;k++){                 // 直近3本ぶんの窓を見る
+    const x=d[n-k], y=d[n-k-1];
+    if(x.l>y.h){found.push('上放れの窓'+(k>1?'（'+k+'本前）':''));if(sig==='nt')sig='up';break}
+    if(x.h<y.l){found.push('下放れの窓'+(k>1?'（'+k+'本前）':''));if(sig==='nt')sig='dn';break}
+  }
+  return {sig, text: found.length?('直近3本で検出：'+found.join('、')+'。位置（高値圏か安値圏か）と出来高を併せて意味を判断する。')
+                              :'定型の型は検出されず。形よりも水準と移動平均の向きで判断する局面。'};
+}
+
+/* ============================================================
+   画面まわり
+   ============================================================ */
+function $(s){return document.querySelector(s)}
+document.querySelectorAll('nav button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); $('#v-'+b.dataset.v).classList.add('on');
+    window.scrollTo({top:0});
+    if(b.dataset.v==='drill'&&!D.data) newDrill();
+  };
+});
+$('#q-next').onclick=newQuiz;
+$('#d-new').onclick=newDrill;
+$('#d-buy').onclick=()=>step('buy');
+$('#d-wait').onclick=()=>step('wait');
+$('#d-sell').onclick=()=>step('sell');
+$('#d-ind').onclick=()=>{dInd=(dInd+1)%IND.length; if(D.data)renderDrill()};
+$('#d-search').oninput=e=>renderDict(e.target.value);
+
+$('#r-go').onclick=()=>{
+  const d=parseCSV($('#r-input').value);
+  const err=$('#r-err');
+  if(d.length<30){ err.textContent='読み取れた行が'+d.length+'件。診断には30営業日以上（できれば120日）が必要。日付と4本値の列が含まれているか確認する。'; $('#r-out').style.display='none'; return }
+  err.textContent='';
+  $('#r-out').style.display='block';
+  const show=d.slice(-120);
+  draw($('#r-canvas'), show, {sma:[5,25,75], rsi:true});
+  const l=d[d.length-1];
+  $('#r-note').textContent=d.length+'本読込 ／ 最終 '+l.t+' 終値 '+l.c.toLocaleString();
+  $('#r-check').innerHTML=diagnose(d);
+};
+$('#r-demo').onclick=()=>{
+  const g=GEN[pick(['trendUp','doubleTop','breakout','headShoulders','range'])]();
+  $('#r-input').value=g.data.map(x=>[x.t,x.o,x.h,x.l,x.c,x.v].join(',')).join('\n');
+  $('#r-go').click();
+};
+
+/* PWA: Service Worker 登録（GitHub Pages のサブディレクトリでも動くよう相対パス） */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(e=>console.warn('SW登録に失敗:',e));
+  });
+}
+
+let rt=null;
+window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{
+  if(qCur&&qCur.gen)draw($('#q-canvas'),qCur.gen.data,Object.assign({hi:qCur.gen.hi,sma:[5,25]},qCur.gen.opts||{}));
+  if(D.data)renderDrill();
+},180)});
+
+renderLevels(); renderScore(); newQuiz(); renderDict('');
+</script>
+</body>
+</html>
